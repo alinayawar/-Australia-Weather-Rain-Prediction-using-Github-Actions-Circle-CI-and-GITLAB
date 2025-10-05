@@ -7,11 +7,11 @@ on:
 
 env:
     PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-    GKE_CLUSTER: "my-cluster"
+    GKE_CLUSTER: "autopilot-cluster"
     GKE_REGION: "us-central1"
     DEPLOYMENT_NAME: "mlops-app"
-    REPOSITORY: "us-central1-docker.pkg.dev/mlops-new-447207/my-repo"
-    IMAGE: "us-central1-docker.pkg.dev/mlops-new-447207/my-repo/mlops-app"
+    REPOSITORY: "us-central1-docker.pkg.dev/flowing-tooling-349805/my-repo"
+    IMAGE: "us-central1-docker.pkg.dev/flowing-tooling-349805/my-repo/mlops-app"
 
 jobs:
     build-and-deploy:
@@ -41,6 +41,11 @@ jobs:
 
             - name: GKE Configuration
               run: |
+                sudo apt-get update && sudo apt-get install -y apt-transport-https ca-certificates gnupg curl
+                echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] http://packages.cloud.google.com/apt cloud-sdk main" | sudo tee /etc/apt/sources.list.d/google-cloud-sdk.list
+                curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key --keyring /usr/share/keyrings/cloud.google.gpg add -
+                sudo apt-get update && sudo apt-get install -y google-cloud-cli-gke-gcloud-auth-plugin
+                echo "export USE_GKE_GCLOUD_AUTH_PLUGIN=True" >> $GITHUB_ENV
                 gcloud container clusters get-credentials $GKE_CLUSTER --region $GKE_REGION --project $PROJECT_ID
 
             - name: Deploying to Kubernetes
